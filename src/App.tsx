@@ -4,6 +4,11 @@ import { BoosterPackView } from './components/BoosterPackView.tsx';
 import { ForgeInventoryView } from './components/ForgeInventoryView.tsx';
 import { HeroRosterView } from './components/HeroRosterView.tsx';
 import { PassiveTreeView } from './components/PassiveTreeView.tsx';
+import {
+  PixelCoinIcon,
+  PixelJadeIcon,
+  PixelSwordIcon,
+} from './components/PixelSprites.tsx';
 import { HERO_MAP } from './data/heroes.ts';
 import { CURRENCY_MAP } from './data/items.ts';
 import { STAGES, STAGE_MAP } from './data/stages.ts';
@@ -703,16 +708,19 @@ export default function App() {
 
         <div className="resource-strip">
           <div className="resource-chip">
+            <PixelCoinIcon size={16} />
             <span className="resource-label">銅錢</span>
             <span className="resource-val gold">
               {Math.floor(state.gold).toLocaleString()}
             </span>
           </div>
           <div className="resource-chip">
+            <PixelJadeIcon size={16} />
             <span className="resource-label">元寶</span>
             <span className="resource-val jade">{state.jade.toLocaleString()}</span>
           </div>
           <div className="resource-chip">
+            <PixelSwordIcon size={16} />
             <span className="resource-label">全軍 DPS</span>
             <span className="resource-val dps">
               {partySummary.totalDps.toLocaleString()}

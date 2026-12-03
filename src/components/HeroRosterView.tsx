@@ -14,6 +14,7 @@ import type {
   ItemInstance,
 } from '../types/game.ts';
 import { ItemTooltipCard } from './ItemTooltipCard.tsx';
+import { PixelEquipSprite, PixelHeroSprite } from './PixelSprites.tsx';
 
 interface HeroRosterViewProps {
   state: GameState;
@@ -118,16 +119,15 @@ export function HeroRosterView({
                 }}
               >
                 <div
-                  className="hero-monogram"
-                  style={{
-                    width: 38,
-                    height: 38,
-                    fontSize: 18,
-                    borderColor: rMeta.color,
-                    color: rMeta.color,
-                  }}
+                  className="pixel-sprite-stage"
+                  style={{ borderColor: rMeta.color }}
                 >
-                  {h.monogram}
+                  <PixelHeroSprite
+                    heroId={h.id}
+                    faction={h.faction}
+                    role={h.role}
+                    size={38}
+                  />
                 </div>
                 <div style={{ flex: 1, minWidth: 0 }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', gap: 6 }}>
@@ -162,16 +162,16 @@ export function HeroRosterView({
           <div className="panel-header">
             <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
               <div
-                className="hero-monogram"
-                style={{
-                  width: 52,
-                  height: 52,
-                  fontSize: 26,
-                  borderColor: RARITY_META[tmpl.rarity].color,
-                  color: RARITY_META[tmpl.rarity].color,
-                }}
+                className="pixel-sprite-stage"
+                style={{ borderColor: RARITY_META[tmpl.rarity].color, padding: 4 }}
               >
-                {tmpl.monogram}
+                <PixelHeroSprite
+                  heroId={tmpl.id}
+                  faction={tmpl.faction}
+                  role={tmpl.role}
+                  size={56}
+                  className="sprite-bob"
+                />
               </div>
               <div>
                 <div style={{ display: 'flex', alignItems: 'baseline', gap: 8 }}>
@@ -386,12 +386,17 @@ export function HeroRosterView({
                           setPickingSlot(null);
                         }}
                       >
-                        <div className="serif" style={{ fontWeight: 700, color: rColor, fontSize: 13.5 }}>
-                          {it.name}
+                        <div className="pixel-sprite-stage" style={{ borderColor: rColor, padding: 3 }}>
+                          <PixelEquipSprite slot={it.slot} rarity={it.rarity} size={22} />
                         </div>
-                        <div className="mono" style={{ fontSize: 11, color: 'var(--text-muted)' }}>
-                          iLvl {it.ilvl} ・ {it.affixes.length} 詞綴
-                          {wearer ? ` ・ ${wearer}使用中` : ''}
+                        <div style={{ flex: 1, minWidth: 0 }}>
+                          <div className="serif" style={{ fontWeight: 700, color: rColor, fontSize: 13.5 }}>
+                            {it.name}
+                          </div>
+                          <div className="mono" style={{ fontSize: 11, color: 'var(--text-muted)' }}>
+                            iLvl {it.ilvl} ・ {it.affixes.length} 詞綴
+                            {wearer ? ` ・ ${wearer}使用中` : ''}
+                          </div>
                         </div>
                       </button>
                     );

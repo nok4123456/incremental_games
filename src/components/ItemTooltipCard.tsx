@@ -1,6 +1,7 @@
 import { RARITY_META } from '../data/heroes.ts';
 import { SLOT_NAMES, STAT_LABELS } from '../data/items.ts';
 import type { ItemInstance } from '../types/game.ts';
+import { PixelEquipSprite } from './PixelSprites.tsx';
 
 interface ItemTooltipCardProps {
   item: ItemInstance;
@@ -24,6 +25,9 @@ export function ItemTooltipCard({
         className="poe-item-header"
         style={{ background: rarityMeta.bg }}
       >
+        <div style={{ display: 'flex', justifyContent: 'center', marginBottom: 4 }}>
+          <PixelEquipSprite slot={item.slot} rarity={item.rarity} size={28} />
+        </div>
         <div
           className="poe-item-name"
           style={{ color: rarityMeta.color }}

@@ -3,6 +3,7 @@ import { HERO_MAP, RARITY_META } from '../data/heroes.ts';
 import { CURRENCIES, SLOT_NAMES } from '../data/items.ts';
 import type { CurrencyId, EquipSlot, GameState } from '../types/game.ts';
 import { ItemTooltipCard } from './ItemTooltipCard.tsx';
+import { PixelEquipSprite, PixelOrbSprite } from './PixelSprites.tsx';
 
 interface ForgeInventoryViewProps {
   state: GameState;
@@ -121,30 +122,35 @@ export function ForgeInventoryView({
                 key={it.id}
                 className={`inv-tile${isSelected ? ' selected' : ''}`}
                 style={{
-                  borderLeftWidth: 3,
+                  borderLeftWidth: 4,
                   borderLeftColor: rMeta.color,
                 }}
                 onClick={() => setSelectedItemId(it.id)}
               >
-                <div
-                  className="serif"
-                  style={{ fontWeight: 700, fontSize: 13.5, color: rMeta.color }}
-                >
-                  {it.name}
+                <div className="pixel-sprite-stage" style={{ borderColor: rMeta.color, padding: 3 }}>
+                  <PixelEquipSprite slot={it.slot} rarity={it.rarity} size={24} />
                 </div>
-                <div
-                  style={{
-                    display: 'flex',
-                    justifyContent: 'space-between',
-                    fontSize: 11,
-                    color: 'var(--text-muted)',
-                  }}
-                >
-                  <span>{SLOT_NAMES[it.slot]}・{rMeta.name}</span>
-                  <span className="mono">iLvl {it.ilvl}</span>
-                </div>
-                <div style={{ fontSize: 11, color: wearer ? 'var(--gold-bright)' : 'var(--text-secondary)' }}>
-                  {wearer ? `裝備於：${wearer}` : `${it.affixes.length} 條詞綴`}
+                <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 2 }}>
+                  <div
+                    className="serif"
+                    style={{ fontWeight: 700, fontSize: 13.5, color: rMeta.color }}
+                  >
+                    {it.name}
+                  </div>
+                  <div
+                    style={{
+                      display: 'flex',
+                      justifyContent: 'space-between',
+                      fontSize: 11,
+                      color: 'var(--text-muted)',
+                    }}
+                  >
+                    <span>{SLOT_NAMES[it.slot]}・{rMeta.name}</span>
+                    <span className="mono">iLvl {it.ilvl}</span>
+                  </div>
+                  <div style={{ fontSize: 11, color: wearer ? 'var(--gold-bright)' : 'var(--text-secondary)' }}>
+                    {wearer ? `裝備於：${wearer}` : `${it.affixes.length} 條詞綴`}
+                  </div>
                 </div>
               </button>
             );
@@ -187,9 +193,8 @@ export function ForgeInventoryView({
             style={{
               marginTop: 12,
               padding: '8px 12px',
-              borderRadius: 6,
               background: 'rgba(207, 165, 82, 0.12)',
-              border: '1px solid rgba(207, 165, 82, 0.35)',
+              border: '2px solid var(--gold)',
               color: 'var(--gold-bright)',
               fontSize: 12.5,
             }}
@@ -214,12 +219,9 @@ export function ForgeInventoryView({
                   title={orb.description}
                   onClick={() => selectedItem && onUseOrb(selectedItem.id, orb.id)}
                 >
-                  <div
-                    className="orb-dot"
-                    style={{ backgroundColor: orb.color }}
-                  />
+                  <PixelOrbSprite orbId={orb.id} size={28} />
                   <div style={{ fontSize: 12.5, fontWeight: 700 }}>{orb.name}</div>
-                  <div className="mono" style={{ fontSize: 11.5, color: count > 0 ? 'var(--gold-bright)' : 'var(--text-muted)' }}>
+                  <div className="mono" style={{ fontSize: 11, color: count > 0 ? 'var(--gold-bright)' : 'var(--text-muted)' }}>
                     × {count}
                   </div>
                 </button>

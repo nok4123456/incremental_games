@@ -1,6 +1,7 @@
 import boosterPackArt from '../assets/booster_pack_art.jpg';
 import { BOOSTER_PACKS, FACTION_META, HERO_MAP, RARITY_META } from '../data/heroes.ts';
 import type { GameState, PackId, PackResultCard } from '../types/game.ts';
+import { PixelHeroSprite } from './PixelSprites.tsx';
 
 interface BoosterPackViewProps {
   state: GameState;
@@ -205,16 +206,16 @@ export function BoosterPackView({
                         </div>
 
                         <div
-                          className="hero-monogram"
-                          style={{
-                            width: 56,
-                            height: 56,
-                            fontSize: 28,
-                            borderColor: rarityMeta.color,
-                            color: rarityMeta.color,
-                          }}
+                          className="pixel-sprite-stage"
+                          style={{ borderColor: rarityMeta.color, padding: 6 }}
                         >
-                          {hero.monogram}
+                          <PixelHeroSprite
+                            heroId={hero.id}
+                            faction={hero.faction}
+                            role={hero.role}
+                            size={60}
+                            className="sprite-bob"
+                          />
                         </div>
 
                         <div>

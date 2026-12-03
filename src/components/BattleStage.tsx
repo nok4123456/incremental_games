@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { FACTION_META, HERO_MAP, RARITY_META } from '../data/heroes.ts';
 import { STAGES, STAGE_MAP } from '../data/stages.ts';
 import { getActiveSynergyDescriptions, getEnemyForWave } from '../engine/combat.ts';
@@ -6,6 +7,7 @@ import type {
   FloatingDamage,
   GameState,
 } from '../types/game.ts';
+import { PixelEnemySprite, PixelHeroSprite } from './PixelSprites.tsx';
 
 interface BattleStageProps {
   state: GameState;
@@ -36,15 +38,23 @@ export function BattleStage({
   onSelectStage,
   onToggleAutoAdvance,
 }: BattleStageProps) {
+  const [enemyHitFlash, setEnemyHitFlash] = useState(false);
+
   const stage = STAGE_MAP[state.stageId] ?? STAGE_MAP[1];
   const enemyInfo = getEnemyForWave(state.stageId, state.waveIndex);
   const totalWaves = stage.wavesBeforeBoss + 1;
   const synergies = getActiveSynergyDescriptions(state.partyIds);
   const enemyHpPct = Math.max(0, Math.min(100, (enemyHp / Math.max(1, enemyMaxHp)) * 100));
 
+  function handleEnemyStrike() {
+    setEnemyHitFlash(true);
+    window.setTimeout(() => setEnemyHitFlash(false), 120);
+    onClickEnemy();
+  }
+
   return (
     <div className="battle-layout">
-      {/* Main Arena */}
+      {/* Main Pixel Arena */}
       <section className="battle-arena" aria-label="放置戰場">
         {/* Stage Header & Wave Pips */}
         <div className="stage-banner">
@@ -85,7 +95,7 @@ export function BattleStage({
 
         {/* Combatants */}
         <div className="combatants-row">
-          {/* Player Party */}
+          {/* Player Pixel Party */}
           <div className="party-column">
             {partyStats.map((hStat) => {
               const tmpl = HERO_MAP[hStat.heroId];
@@ -100,10 +110,16 @@ export function BattleStage({
               return (
                 <div key={hStat.heroId} className="hero-battle-card">
                   <div
-                    className="hero-monogram"
-                    style={{ borderColor: rarityColor, color: rarityColor }}
+                    className="pixel-sprite-stage"
+                    style={{ borderColor: rarityColor }}
                   >
-                    {tmpl.monogram}
+                    <PixelHeroSprite
+                      heroId={tmpl.id}
+                      faction={tmpl.faction}
+                      role={tmpl.role}
+                      size={48}
+                      className="sprite-bob"
+                    />
                   </div>
                   <div className="hero-battle-meta">
                     <div className="hero-battle-top">
@@ -118,7 +134,7 @@ export function BattleStage({
                           [{FACTION_META[tmpl.faction].name}] ★{owned.stars}
                         </span>
                       </div>
-                      <span className="mono" style={{ fontSize: 11.5, color: 'var(--text-secondary)' }}>
+                      <span className="mono" style={{ fontSize: 11, color: 'var(--gold-bright)' }}>
                         DPS {hStat.estimatedDps.toLocaleString()}
                       </span>
                     </div>
@@ -126,7 +142,7 @@ export function BattleStage({
                     <div className="bar-track" title="生命值">
                       <div className="bar-fill hp" style={{ width: `${hpPct}%` }} />
                     </div>
-                    <div className="bar-track" style={{ height: 4 }} title={`固有戰法：${tmpl.skill.name}`}>
+                    <div className="bar-track" style={{ height: 6 }} title={`固有戰法：${tmpl.skill.name}`}>
                       <div className="bar-fill skill" style={{ width: `${skillPct}%` }} />
                     </div>
                     <div
@@ -134,11 +150,11 @@ export function BattleStage({
                         display: 'flex',
                         justifyContent: 'space-between',
                         fontSize: 11,
-                        color: 'var(--text-muted)',
+                        color: 'var(--text-secondary)',
                       }}
                     >
                       <span className="mono">
-                        生命 {Math.ceil(curHp)}/{hStat.maxHp}
+                        HP {Math.ceil(curHp)}/{hStat.maxHp}
                       </span>
                       <span>戰法：{tmpl.skill.name}</span>
                     </div>
@@ -151,9 +167,8 @@ export function BattleStage({
               <div
                 style={{
                   padding: '6px 10px',
-                  borderRadius: 6,
-                  background: 'rgba(207, 165, 82, 0.1)',
-                  border: '1px solid rgba(207, 165, 82, 0.25)',
+                  background: 'rgba(20, 16, 12, 0.88)',
+                  border: '2px solid var(--gold)',
                   fontSize: 11.5,
                   color: 'var(--gold-bright)',
                 }}
@@ -163,24 +178,30 @@ export function BattleStage({
             )}
           </div>
 
-          {/* Enemy Target */}
+          {/* Pixel Enemy / Boss Target */}
           <div
             id="enemy-target-card"
             role="button"
             tabIndex={0}
-            className={`enemy-stage-card${enemyInfo.isBoss ? ' boss' : ''}`}
-            onClick={onClickEnemy}
+            className={`enemy-stage-card${enemyInfo.isBoss ? ' boss' : ''}${enemyHitFlash ? ' hit' : ''}`}
+            onClick={handleEnemyStrike}
             onKeyDown={(e) => {
-              if (e.key === 'Enter' || e.key === ' ') onClickEnemy();
+              if (e.key === 'Enter' || e.key === ' ') handleEnemyStrike();
             }}
           >
-            <div className="enemy-sigil">
-              {enemyInfo.isBoss ? '將' : '敵'}
+            <div style={{ display: 'flex', justifyContent: 'center', marginBottom: 6 }}>
+              <PixelEnemySprite
+                isBoss={enemyInfo.isBoss}
+                isAtlas={stage.isAtlas}
+                stageId={stage.id}
+                size={enemyInfo.isBoss ? 92 : 76}
+                className="sprite-enemy-bob"
+              />
             </div>
             <div className="enemy-title">{enemyInfo.title}</div>
             <div className="enemy-name">{enemyInfo.name}</div>
 
-            <div className="bar-track" style={{ height: 11 }}>
+            <div className="bar-track" style={{ height: 14 }}>
               <div className="bar-fill enemy" style={{ width: `${enemyHpPct}%` }} />
             </div>
             <div
@@ -188,7 +209,7 @@ export function BattleStage({
               style={{
                 display: 'flex',
                 justifyContent: 'space-between',
-                fontSize: 12,
+                fontSize: 11.5,
                 color: 'var(--text-secondary)',
                 marginTop: 4,
               }}
@@ -196,7 +217,7 @@ export function BattleStage({
               <span>HP {Math.ceil(enemyHp).toLocaleString()}</span>
               <span>/ {enemyMaxHp.toLocaleString()}</span>
             </div>
-            <div className="click-hint">點擊敵將發動「主公劍氣」主動斬擊</div>
+            <div className="click-hint">▶ 點擊敵將發動「主公劍氣」斬擊</div>
           </div>
 
           {/* Floating Damage Numbers */}
@@ -235,11 +256,11 @@ export function BattleStage({
               className={`btn ${state.autoAdvance ? 'btn-primary' : ''}`}
               onClick={onToggleAutoAdvance}
             >
-              自動推進關卡：{state.autoAdvance ? '開啟' : '關閉'}
+              自動推進：{state.autoAdvance ? '開啟' : '關閉'}
             </button>
           </div>
-          <div className="mono" style={{ fontSize: 12, color: 'var(--text-secondary)' }}>
-            累計擊殺 {state.killsTotal.toLocaleString()} ・ 首領 {state.bossKillsTotal.toLocaleString()}
+          <div className="mono" style={{ fontSize: 11.5, color: 'var(--text-secondary)' }}>
+            擊殺 {state.killsTotal.toLocaleString()} ・ 首領 {state.bossKillsTotal.toLocaleString()}
           </div>
         </div>
       </section>
@@ -249,7 +270,7 @@ export function BattleStage({
         <div className="panel-header">
           <h3 className="panel-title">戰役與異界圖鑑</h3>
           <span className="mono" style={{ fontSize: 11, color: 'var(--text-muted)' }}>
-            進度 {state.highestStageId}/{STAGES.length}
+            {state.highestStageId}/{STAGES.length}
           </span>
         </div>
 
@@ -265,13 +286,13 @@ export function BattleStage({
                 onClick={() => onSelectStage(st.id)}
               >
                 <div>
-                  <div style={{ fontSize: 11, color: st.isAtlas ? '#e07a3f' : 'var(--text-muted)' }}>
+                  <div style={{ fontSize: 11, color: st.isAtlas ? '#eb7e3d' : 'var(--text-muted)' }}>
                     {st.chapter}
                   </div>
                   <div style={{ fontWeight: 700, fontSize: 13.5 }}>{st.name}</div>
                 </div>
-                <div style={{ textAlign: 'right', fontSize: 11 }} className="mono">
-                  <div style={{ color: 'var(--gold)' }}>iLvl {st.recommendedIlvl}</div>
+                <div style={{ textAlign: 'right', fontSize: 10.5 }} className="mono">
+                  <div style={{ color: 'var(--gold-bright)' }}>iLvl {st.recommendedIlvl}</div>
                   <div style={{ color: 'var(--text-muted)' }}>
                     {unlocked ? (active ? '征戰中' : '切換') : '未解鎖'}
                   </div>
@@ -284,7 +305,7 @@ export function BattleStage({
         <div className="battle-log" aria-label="戰報紀錄">
           {state.battleLog.slice(0, 8).map((line, i) => (
             <div key={i} style={{ opacity: i === 0 ? 1 : 0.78 }}>
-              • {line}
+              ▸ {line}
             </div>
           ))}
         </div>
